@@ -12,8 +12,8 @@
 # (portable, no admin rights) if you choose to run a C program and the
 # computer has none; Python is handled the same way for the Python practicals.
 # =====================================================================
-$ApiUrl = 'https://hwyvinhrudivzsmqgpza.supabase.co'
-$ApiKey = 'sb_publishable_Gu6Y6FjNr-lBmqlJzPXzEQ_81E37mPH'
+$ApiUrl = 'PASTE_YOUR_SUPABASE_URL_HERE'
+$ApiKey = 'PASTE_YOUR_ANON_KEY_HERE'
 
 & {
     $ErrorActionPreference = 'Stop'
@@ -200,10 +200,14 @@ $ApiKey = 'sb_publishable_Gu6Y6FjNr-lBmqlJzPXzEQ_81E37mPH'
             $java = $null
             foreach ($n in 'java.exe', 'java') { if (-not $java -and (Test-Path (Join-Path $bin $n))) { $java = Join-Path $bin $n } }
             if (-not $java) { $java = Find-Java 'java' }
+            # a file that starts with "package xyz;" must be compiled with -d . and run as xyz.ClassName
+            $cls = $stem
+            $m = Select-String -Path (Join-Path $Dir $File) -Pattern '^\s*package\s+([A-Za-z0-9_.]+)\s*;' | Select-Object -First 1
+            if ($m) { $cls = $m.Matches[0].Groups[1].Value + '.' + $stem }
             Push-Location $Dir
             try {
-                & $javac $File
-                if ($LASTEXITCODE -eq 0) { & $java $stem }
+                & $javac -d . $File
+                if ($LASTEXITCODE -eq 0) { & $java $cls }
             } finally { Pop-Location }
         }
         elseif ($fileExt -eq '.c') {
